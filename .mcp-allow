@@ -1,0 +1,4 @@
+# MCP servers for agents in this repo (paseo-plus). core is always on.
+# Bundles are defined in ~/.paseo/paseo-plus.json; flip any server in the Tools panel.
+@web
+mealplan
