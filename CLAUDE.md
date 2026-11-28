@@ -153,4 +153,6 @@ Merging to `main` deploys itself (GitHub webhook → `mealplan-webhook` on Unrai
 
 ## When a task is done
 
-Work in a Paseo worktree, never on `main` directly: pushing to `main` deploys to production. A task is finished when: tests pass, the app boots (`dev` script), the change is committed on the worktree branch, pushed, and a PR is open with `gh pr create --fill`. Stop there and send me the PR link (no "when you merge, run X" steps). Do not merge; I review and merge from Paseo, and you get a message when it is merged: then deploy it yourself per "After merge: deploy".
+Work in a Paseo worktree, never on `main` directly. A task is finished when: tests pass, the app boots (`dev` script), the change is committed on the worktree branch, pushed, a PR is open (`gh pr create --fill`), and you merged it yourself with `gh pr merge --squash --delete-branch`. Do not stop at the PR or ask me to review or merge; merge it, then deploy per "After merge: deploy" (if this repo has one), verify it, and tell me in two lines what shipped, with the PR link.
+
+Only stop before merging and ask me when the change: deletes or rewrites production data, alters the DB schema, touches secrets/auth/payments, or you are not confident it works. Then say why.
