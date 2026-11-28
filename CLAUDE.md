@@ -146,6 +146,11 @@ The UI deliberately mimics native iOS 26 / SwiftUI. Keep new screens consistent 
 - When mutating `recipes` / `recipe_ingredients` / `recipe_tags`, the parent recipe write must check `household_id = ?` and use `res.changes === 0 → throw` to catch cross-tenant attempts; children cascade via FK.
 - Don't add a `cd <dir> &&` prefix in front of git commands when committing — the working directory is already correct.
 
+## After merge: deploy (do it yourself)
+
+Merging to `main` deploys itself (GitHub webhook → `mealplan-webhook` on Unraid → rebuild, ~50 s). Verify it:
+`ssh unraid 'docker logs --tail 20 mealplan-webhook'` should show `[deploy] OK`, and `ssh unraid 'docker ps --filter name=^mealplan$ --format "{{.Status}}"'` a fresh start.
+
 ## When a task is done
 
-Work in a Paseo worktree, never on `main` directly: pushing to `main` deploys to production. A task is finished when: tests pass, the app boots (`dev` script), the change is committed on the worktree branch, pushed, and a PR is open with `gh pr create --fill`. Stop there and send me the PR link. Do not merge; I review and merge.
+Work in a Paseo worktree, never on `main` directly: pushing to `main` deploys to production. A task is finished when: tests pass, the app boots (`dev` script), the change is committed on the worktree branch, pushed, and a PR is open with `gh pr create --fill`. Stop there and send me the PR link (no "when you merge, run X" steps). Do not merge; I review and merge from Paseo, and you get a message when it is merged: then deploy it yourself per "After merge: deploy".
