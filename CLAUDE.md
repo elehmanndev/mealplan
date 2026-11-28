@@ -145,3 +145,7 @@ The UI deliberately mimics native iOS 26 / SwiftUI. Keep new screens consistent 
 - Server actions should add `revalidatePath('/')` and `revalidatePath('/shopping')` for any plan mutation — both views render off the same data.
 - When mutating `recipes` / `recipe_ingredients` / `recipe_tags`, the parent recipe write must check `household_id = ?` and use `res.changes === 0 → throw` to catch cross-tenant attempts; children cascade via FK.
 - Don't add a `cd <dir> &&` prefix in front of git commands when committing — the working directory is already correct.
+
+## When a task is done
+
+Work in a Paseo worktree, never on `main` directly: pushing to `main` deploys to production. A task is finished when: tests pass, the app boots (`dev` script), the change is committed on the worktree branch, pushed, and a PR is open with `gh pr create --fill`. Stop there and send me the PR link. Do not merge; I review and merge.

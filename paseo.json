@@ -1,5 +1,17 @@
 {
   "worktree": {
     "setup": "npm ci --no-audit --no-fund"
+  },
+  "scripts": {
+    "dev": {
+      "type": "service",
+      "command": "npx next dev -p $PASEO_PORT"
+    },
+    "test": {
+      "command": "npm test"
+    },
+    "typecheck": {
+      "command": "npm run typecheck"
+    }
   }
 }
