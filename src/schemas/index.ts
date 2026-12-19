@@ -32,6 +32,11 @@ export const RecipeInput = z.object({
 });
 export type RecipeInput = z.infer<typeof RecipeInput>;
 
+export const PlanEatingOutInput = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  slot: SlotEnum,
+});
+
 export const PlanAddInput = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   slot: SlotEnum,

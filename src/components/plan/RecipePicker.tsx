@@ -9,10 +9,10 @@ import { Button } from '@/components/ui/Button';
 import { Stepper } from '@/components/ui/Stepper';
 import { ListRow } from '@/components/ui/List';
 import { Chip, SearchField } from '@/components/ui/NavBar';
-import { addToPlanAction } from '@/actions/plan';
+import { addEatingOutAction, addToPlanAction } from '@/actions/plan';
 import { formatDate, formatDayLabel } from '@/lib/week';
 import { useToast } from '@/components/ui/Toast';
-import { RECIPE_TAGS, type Recipe, type Slot } from '@/types';
+import { EATING_OUT_EMOJI, EATING_OUT_NAME, RECIPE_TAGS, type Recipe, type Slot } from '@/types';
 
 interface RecipePickerProps {
   open: boolean;
@@ -79,6 +79,18 @@ export function RecipePicker({ open, onClose, date, slot }: RecipePickerProps) {
     });
   };
 
+  const handleEatingOut = () => {
+    startTransition(async () => {
+      try {
+        await addEatingOutAction({ date: formatDate(date), slot });
+        router.refresh();
+        handleClose();
+      } catch {
+        toast.show('No se pudo añadir', 'error');
+      }
+    });
+  };
+
   const slotLabel = slot === 'comida' ? 'Comida' : 'Cena';
   const dayLabel = formatDayLabel(date);
 
@@ -132,7 +144,22 @@ export function RecipePicker({ open, onClose, date, slot }: RecipePickerProps) {
         </div>
       </div>
 
-      <div className="mt-1">
+      <div className="mt-1 space-y-4">
+        {!search && (
+          <div className="list-group rounded-cell bg-surface overflow-hidden">
+            <ListRow
+              leading={
+                <span className="text-[28px] leading-none w-8 text-center opacity-40 grayscale">
+                  {EATING_OUT_EMOJI}
+                </span>
+              }
+              title={EATING_OUT_NAME}
+              subtitle="Deja el hueco marcado, sin lista de la compra"
+              onClick={handleEatingOut}
+              disabled={isPending}
+            />
+          </div>
+        )}
         {isLoading ? (
           <div className="text-center text-text-muted py-8">Cargando…</div>
         ) : recipes.length === 0 ? (

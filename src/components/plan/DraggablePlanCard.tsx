@@ -2,7 +2,7 @@
 
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import type { PlanEntry } from '@/types';
+import { EATING_OUT_CATEGORY, type PlanEntry } from '@/types';
 
 interface DraggablePlanCardProps {
   entry: PlanEntry;
@@ -22,6 +22,9 @@ export function DraggablePlanCard({ entry, onTap }: DraggablePlanCardProps) {
     touchAction: 'manipulation' as const,
   };
 
+  // "No comemos en casa" looks like an empty slot (placeholder), not a dish.
+  const eatingOut = entry.recipe?.category === EATING_OUT_CATEGORY;
+
   return (
     <button
       ref={setNodeRef}
@@ -29,11 +32,17 @@ export function DraggablePlanCard({ entry, onTap }: DraggablePlanCardProps) {
       onClick={onTap}
       type="button"
       aria-label={entry.recipe?.name ?? 'Receta'}
-      className="w-full h-full rounded-[14px] bg-surface px-2 py-1.5 flex items-center gap-2 active:scale-[0.97] transition-transform text-left"
+      className={[
+        'w-full h-full rounded-[14px] px-2 py-1.5 flex items-center gap-2 active:scale-[0.97] transition-transform text-left',
+        eatingOut ? 'bg-surface/60 text-text-muted' : 'bg-surface',
+      ].join(' ')}
       {...attributes}
       {...listeners}
     >
-      <span className="text-2xl shrink-0 leading-none" aria-hidden>
+      <span
+        className={['text-2xl shrink-0 leading-none', eatingOut ? 'opacity-40 grayscale' : ''].join(' ')}
+        aria-hidden
+      >
         {entry.recipe?.emoji ?? '🍽️'}
       </span>
       <div className="flex-1 min-w-0">

@@ -1,6 +1,13 @@
 import { db } from '@/lib/db';
 import { NotFoundError } from '@/lib/errors';
-import type { Recipe, RecipeWithIngredients, RecipeIngredient } from '@/types';
+import {
+  EATING_OUT_CATEGORY,
+  EATING_OUT_EMOJI,
+  EATING_OUT_NAME,
+  type Recipe,
+  type RecipeWithIngredients,
+  type RecipeIngredient,
+} from '@/types';
 import type { RecipeInput } from '@/schemas';
 import { findOrCreateIngredient } from './ingredient';
 
@@ -87,9 +94,28 @@ export function getRecipeByShareToken(token: string): RecipeWithIngredients | nu
   return { ...rowToRecipe(row), ingredients: ings };
 }
 
+// The "No comemos en casa" placeholder is a system recipe: hidden from lists
+// and counts so it can't be edited (the form would wipe its category).
+const NOT_EATING_OUT = `(category IS NULL OR category != '${EATING_OUT_CATEGORY}')`;
+
+/** Id of the household's "No comemos en casa" recipe, created on first use. */
+export function getOrCreateEatingOutRecipe(householdId: number): number {
+  const row = db
+    .prepare('SELECT id FROM recipes WHERE household_id = ? AND category = ? ORDER BY id LIMIT 1')
+    .get(householdId, EATING_OUT_CATEGORY) as { id: number } | undefined;
+  if (row) return row.id;
+  const res = db
+    .prepare(
+      `INSERT INTO recipes (household_id, name, emoji, base_servings, category)
+       VALUES (?, ?, ?, 1, ?)`,
+    )
+    .run(householdId, EATING_OUT_NAME, EATING_OUT_EMOJI, EATING_OUT_CATEGORY);
+  return Number(res.lastInsertRowid);
+}
+
 export function countRecipes(householdId: number): number {
   const row = db
-    .prepare('SELECT COUNT(*) as c FROM recipes WHERE household_id = ?')
+    .prepare(`SELECT COUNT(*) as c FROM recipes WHERE household_id = ? AND ${NOT_EATING_OUT}`)
     .get(householdId) as { c: number };
   return row.c;
 }
@@ -98,7 +124,7 @@ export function listRecipes(
   householdId: number,
   opts: { search?: string; tags?: string[]; favoritesOnly?: boolean } = {},
 ): Recipe[] {
-  const where: string[] = ['household_id = ?'];
+  const where: string[] = ['household_id = ?', NOT_EATING_OUT];
   const params: unknown[] = [householdId];
   if (opts.search) {
     where.push('LOWER(name) LIKE ?');
