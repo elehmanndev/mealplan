@@ -12,6 +12,13 @@ export const RECIPE_CATEGORIES = [
 ] as const;
 export type RecipeCategory = (typeof RECIPE_CATEGORIES)[number];
 
+// Internal category for the per-household "No comemos en casa" placeholder
+// recipe. Not in RECIPE_CATEGORIES on purpose: users and the chat never pick
+// it, it's created on demand and hidden from recipe lists.
+export const EATING_OUT_CATEGORY = 'fuera' as const;
+export const EATING_OUT_NAME = 'No comemos en casa';
+export const EATING_OUT_EMOJI = '🍴';
+
 export const RECIPE_TAGS = [
   'Pasta',
   'Ensaladas',
@@ -73,7 +80,7 @@ export interface Recipe {
   description: string | null;
   emoji: string;
   base_servings: number;
-  category: RecipeCategory | null;
+  category: RecipeCategory | typeof EATING_OUT_CATEGORY | null;
   prep_time_min: number | null;
   notes: string | null;
   is_favorite: boolean;

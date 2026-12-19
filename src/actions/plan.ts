@@ -10,13 +10,23 @@ import {
   removePlanEntry,
   updatePlanServings,
 } from '@/models/plan';
-import { PlanAddInput, PlanDuplicateInput, PlanMoveInput, WeekStr } from '@/schemas';
+import { getOrCreateEatingOutRecipe } from '@/models/recipe';
+import { PlanAddInput, PlanDuplicateInput, PlanEatingOutInput, PlanMoveInput, WeekStr } from '@/schemas';
 import { requireHouseholdId } from '@/lib/auth';
 
 export async function addToPlanAction(input: unknown) {
   const householdId = await requireHouseholdId();
   const data = PlanAddInput.parse(input);
   addPlanEntry(householdId, data);
+  revalidatePath('/');
+  revalidatePath('/shopping');
+}
+
+export async function addEatingOutAction(input: unknown) {
+  const householdId = await requireHouseholdId();
+  const data = PlanEatingOutInput.parse(input);
+  const recipe_id = getOrCreateEatingOutRecipe(householdId);
+  addPlanEntry(householdId, { ...data, recipe_id, servings: 1 });
   revalidatePath('/');
   revalidatePath('/shopping');
 }

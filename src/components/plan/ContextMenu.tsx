@@ -16,7 +16,7 @@ import {
 } from '@/actions/plan';
 import { getCurrentWeek } from '@/lib/week';
 import { useToast } from '@/components/ui/Toast';
-import type { PlanEntry } from '@/types';
+import { EATING_OUT_CATEGORY, type PlanEntry } from '@/types';
 import { DaySlotPicker } from './DaySlotPicker';
 
 interface ContextMenuProps {
@@ -34,6 +34,7 @@ export function ContextMenu({ entry, open, onClose, week }: ContextMenuProps) {
   const [mode, setMode] = useState<Mode>('menu');
   const [servings, setServings] = useState(entry.servings);
   const [isPending, startTransition] = useTransition();
+  const eatingOut = entry.recipe?.category === EATING_OUT_CATEGORY;
 
   const handleClose = () => {
     setMode('menu');
@@ -159,14 +160,16 @@ export function ContextMenu({ entry, open, onClose, week }: ContextMenuProps) {
       ) : (
         <div className="space-y-5">
           <ListSection>
-            <ListRow
-              icon={Users}
-              iconBg="rgb(var(--warning))"
-              title="Editar comensales"
-              value={<>{entry.servings} pax</>}
-              onClick={() => setMode('servings')}
-              disabled={isPending}
-            />
+            {!eatingOut && (
+              <ListRow
+                icon={Users}
+                iconBg="rgb(var(--warning))"
+                title="Editar comensales"
+                value={<>{entry.servings} pax</>}
+                onClick={() => setMode('servings')}
+                disabled={isPending}
+              />
+            )}
             <ListRow
               icon={Move}
               title="Mover a..."
@@ -180,13 +183,15 @@ export function ContextMenu({ entry, open, onClose, week }: ContextMenuProps) {
               onClick={() => setMode('duplicate')}
               disabled={isPending}
             />
-            <ListRow
-              icon={Eye}
-              iconBg="rgb(var(--success))"
-              title="Ver receta"
-              href={`/recipes/${entry.recipe_id}`}
-              onClick={handleClose}
-            />
+            {!eatingOut && (
+              <ListRow
+                icon={Eye}
+                iconBg="rgb(var(--success))"
+                title="Ver receta"
+                href={`/recipes/${entry.recipe_id}`}
+                onClick={handleClose}
+              />
+            )}
           </ListSection>
           <ListSection>
             <ListRow
