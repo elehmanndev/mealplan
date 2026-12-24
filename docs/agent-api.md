@@ -34,6 +34,8 @@ Errors are JSON: `401 {"error":"unauthorized"}`, `400 {"error":"validation","iss
 | POST | `/api/agent/shopping/extras` | `{ name, date?, quantity?, unit?, shopping_category?, supermarket? }` | Add an extra item → `{ kind: "extra", id, week }` |
 | DELETE | `/api/agent/shopping/extras/:id` | | Remove an extra (soft: restorable in the app) |
 | POST | `/api/agent/shopping/check` | `{ kind: "recipe"\|"extra", id, checked, date? }` | Tick/untick an item; `kind`/`id` come from `/week` |
+| GET | `/api/agent/deals` | | Offers and coupons shown in Lista → Ofertas (expired ones left out) |
+| PUT | `/api/agent/deals` | `{ supermarket, items: DealInput[] }` | Replace that supermarket's whole snapshot. Fed daily by the `lidl-plus-mcp` container on Unraid |
 
 Example `GET /api/agent/plan` response (legacy):
 
