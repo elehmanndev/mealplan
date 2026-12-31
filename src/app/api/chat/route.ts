@@ -11,9 +11,9 @@ import { extractFirstUrl, fetchRecipeUrl } from '@/lib/fetch-recipe-url';
 
 export const dynamic = 'force-dynamic';
 
-// OpenAI-compatible gateway (9router on the homelab). Model ids carry the
-// 9router provider prefix, e.g. `cx/gpt-5.6-terra`.
-const MODEL = process.env.LLM_MODEL || 'cx/gpt-5.6-terra';
+// OpenAI-compatible gateway (9router on the homelab). Unprefixed ids are
+// gateway combos (a model plus its fallback), e.g. `gpt-6.1-terra`.
+const MODEL = process.env.LLM_MODEL || 'gpt-6.1-terra';
 const MAX_TOOL_ROUNDS = 2;
 const PER_STREAM_TIMEOUT_MS = 25000;
 
