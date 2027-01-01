@@ -5,6 +5,7 @@ import {
   AgentShoppingCheckInput,
   AgentShoppingExtraInput,
   AgentWeekQuery,
+  DealsInput,
   PlanAddInput,
   PlanMoveInput,
   PlanServingsInput,
@@ -13,6 +14,7 @@ import { NotFoundError } from '@/lib/errors';
 import { generateShoppingList } from '@/lib/shopping';
 import { dateFromString, formatDate, getCurrentWeek, getWeekDates } from '@/lib/week';
 import { addPlanEntry, listWeekPlan, movePlanEntry, removePlanEntry, updatePlanServings } from '@/models/plan';
+import { listDeals, replaceDeals } from '@/models/deals';
 import { getRecipe, listRecipes } from '@/models/recipe';
 import { addExtra, setExtraChecked, setExtraRemoved, setIngredientsChecked } from '@/models/shopping';
 
@@ -144,4 +146,15 @@ export function agentShoppingRemove(householdId: number, extraId: unknown) {
   setExtraRemoved(householdId, id, true);
   revalidatePath('/shopping');
   return { kind: 'extra' as const, id, removed: true };
+}
+
+export function agentDeals(householdId: number) {
+  return listDeals(householdId, formatDate(new Date()));
+}
+
+export function agentDealsReplace(householdId: number, input: unknown) {
+  const data = DealsInput.parse(input);
+  replaceDeals(householdId, data);
+  revalidatePath('/shopping/deals');
+  return { supermarket: data.supermarket, items: data.items.length };
 }

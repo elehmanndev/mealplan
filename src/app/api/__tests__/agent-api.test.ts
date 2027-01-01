@@ -203,6 +203,28 @@ describe('agent REST API', () => {
     ).toBe(404);
   });
 
+  it('replaces the deals snapshot, hides expired deals and stays in the household', async () => {
+    const { db } = await import('@/lib/db');
+    const { listDeals } = await import('@/models/deals');
+    const { GET, PUT } = await import('../agent/deals/route');
+    const put = (items: unknown[], auth = true) =>
+      PUT(req('/api/agent/deals', { method: 'PUT', body: { supermarket: 'lidl', items }, auth }));
+    const deal = { id: 'a', kind: 'offer', title: 'Boniato', product: 'Boniato', valid_until: '2099-01-01' };
+
+    expect((await put([deal], false)).status).toBe(401);
+    expect((await GET(req('/api/agent/deals', { auth: false }))).status).toBe(401);
+    expect((await put([{ ...deal, kind: 'nope' }])).status).toBe(400);
+
+    expect((await put([{ ...deal, id: 'old' }])).status).toBe(200);
+    expect((await put([deal, { ...deal, id: 'gone', valid_until: '2020-01-01' }])).status).toBe(200);
+    const [snap] = await (await GET(req('/api/agent/deals'))).json();
+    expect(snap.supermarket).toBe('lidl');
+    expect(snap.items.map((d: { id: string }) => d.id)).toEqual(['a']);
+
+    expect(listDeals(2, '2026-01-01')).toEqual([]);
+    expect(db.prepare('SELECT COUNT(*) AS n FROM deals').get()).toEqual({ n: 1 });
+  });
+
   it('keeps GET /api/agent/plan unchanged', async () => {
     const { GET } = await import('../agent/plan/route');
     const res = await GET(req(`/api/agent/plan?date=${DAY}`));

@@ -106,3 +106,28 @@ export const AgentShoppingCheckInput = z.object({
   checked: z.boolean(),
 });
 export type AgentShoppingCheckInput = z.infer<typeof AgentShoppingCheckInput>;
+
+// Offers and coupons snapshot (PUT /api/agent/deals), replaced as a whole.
+export const DealInput = z.object({
+  id: z.string().min(1).max(200),
+  kind: z.enum(['offer', 'coupon']),
+  title: z.string().min(1).max(160),
+  // Name to use on the shopping list. Null = nothing to add (e.g. "-10 € on the ticket").
+  product: z.string().min(1).max(80).nullable().default(null),
+  brand: z.string().max(80).default(''),
+  price: z.string().max(80).default(''),
+  old_price: z.string().max(40).default(''),
+  discount: z.string().max(200).default(''),
+  reason: z.string().max(200).default(''),
+  valid_from: DateStr.nullable().default(null),
+  valid_until: DateStr.nullable().default(null),
+  // Coupons only: already active in the loyalty app.
+  activated: z.boolean().nullable().default(null),
+});
+export type DealInput = z.infer<typeof DealInput>;
+
+export const DealsInput = z.object({
+  supermarket: z.string().min(1).max(40),
+  items: z.array(DealInput).max(200),
+});
+export type DealsInput = z.infer<typeof DealsInput>;
