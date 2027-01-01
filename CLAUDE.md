@@ -113,6 +113,12 @@ Recipes carry a nullable `share_token`. `/r/[token]` (in `PUBLIC_PATH_PREFIXES` 
 
 SSE stream from `/api/chat/route.ts` to an OpenAI-compatible gateway (9router on Unraid, `gpt-6.1-terra`) via the `openai` SDK; env `LLM_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL`. The model calls a `save_recipe` tool; the route validates and emits a `recipe_draft` event. Saving the (possibly user-edited) draft is a **separate** POST to `/api/import` — the chat route never writes recipes itself. Per-user daily cap enforced via `chat_usage` table (`src/lib/chat-rate-limit.ts`). Full doc: [docs/chat-assistant.md](docs/chat-assistant.md).
 
+### Offers (Lidl) and plan suggestions
+
+The `lidl-plus-mcp` container on Unraid (`/mnt/user/appdata/lidl-plus-mcp`) picks the household's offers and coupons every morning and replaces the `deals` snapshot via `PUT /api/agent/deals`. They show in Lista → Ofertas (`/shopping/deals`).
+
+Plan → ⋯ → **Proponer con ofertas** (only shown when the household has deals) fills free slots from those deals: `src/lib/deal-suggestions.ts` builds the context and asks the LLM, `parseSuggestions` drops anything that doesn't match our own data (free slot, known recipe, real deal), and nothing is written until the user picks meals (`addSuggestionsAction` → `src/models/suggestions.ts`). Each request counts toward the chat's daily cap.
+
 ### Recipe import
 
 `POST /api/import` accepts three shapes (Zod union): one recipe, an array, or `{ recipes: [...] }`. The route also tolerates smart quotes and ` ```json ` fences via `sanitizeJsonText` before `JSON.parse`. Recipes whose name (case-insensitive) already exists are skipped. Ingredients are looked up by lowercase name via `findOrCreateIngredient` so they're never duplicated.

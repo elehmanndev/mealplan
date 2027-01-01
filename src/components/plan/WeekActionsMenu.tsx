@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Copy, Trash2 } from 'lucide-react';
+import { Copy, Tag, Trash2 } from 'lucide-react';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { ListRow, ListSection } from '@/components/ui/List';
 import { ConfirmActions } from '@/components/ui/ConfirmActions';
@@ -15,11 +15,13 @@ interface WeekActionsMenuProps {
   open: boolean;
   onClose: () => void;
   hasEntries: boolean;
+  /** Opens the offers suggestions; absent when the household has no deals. */
+  onSuggest?: () => void;
 }
 
 type Mode = 'menu' | 'confirm-duplicate' | 'confirm-clear';
 
-export function WeekActionsMenu({ week, open, onClose, hasEntries }: WeekActionsMenuProps) {
+export function WeekActionsMenu({ week, open, onClose, hasEntries, onSuggest }: WeekActionsMenuProps) {
   const router = useRouter();
   const toast = useToast();
   const [mode, setMode] = useState<Mode>('menu');
@@ -83,6 +85,15 @@ export function WeekActionsMenu({ week, open, onClose, hasEntries }: WeekActions
       ) : (
         <div className="space-y-5">
           <ListSection>
+            {onSuggest && (
+              <ListRow
+                icon={Tag}
+                iconBg="#34C759"
+                title="Proponer con ofertas"
+                onClick={onSuggest}
+                disabled={isPending}
+              />
+            )}
             <ListRow
               icon={Copy}
               iconBg="#5856D6"
