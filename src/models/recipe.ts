@@ -144,6 +144,32 @@ export function listRecipes(
   return (db.prepare(sql).all(...params) as RecipeRow[]).map(rowToRecipe);
 }
 
+export interface RecipeForPlanning {
+  id: number;
+  name: string;
+  emoji: string;
+  base_servings: number;
+  ingredients: string[];
+  /** Latest plan date up to `until`, or null if never planned. */
+  last_planned: string | null;
+}
+
+/** Recipes with their non-pantry ingredients and when they were last planned. */
+export function listRecipesForPlanning(householdId: number, until: string): RecipeForPlanning[] {
+  const rows = db
+    .prepare(
+      `SELECT r.id, r.name, r.emoji, r.base_servings,
+              (SELECT json_group_array(i.name) FROM recipe_ingredients ri
+                 JOIN ingredients i ON i.id = ri.ingredient_id
+                WHERE ri.recipe_id = r.id AND i.is_pantry = 0) AS ingredients,
+              (SELECT MAX(mp.date) FROM meal_plan mp
+                WHERE mp.recipe_id = r.id AND mp.household_id = r.household_id AND mp.date <= ?) AS last_planned
+       FROM recipes r WHERE r.household_id = ? AND ${NOT_EATING_OUT} ORDER BY r.name`,
+    )
+    .all(until, householdId) as (Omit<RecipeForPlanning, 'ingredients'> & { ingredients: string })[];
+  return rows.map((r) => ({ ...r, ingredients: JSON.parse(r.ingredients) as string[] }));
+}
+
 export function getRecipe(householdId: number, id: number): RecipeWithIngredients | null {
   const row = db
     .prepare('SELECT * FROM recipes WHERE id = ? AND household_id = ?')

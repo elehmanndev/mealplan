@@ -25,6 +25,7 @@ import {
 import { useToast } from '@/components/ui/Toast';
 import type { PlanEntry, Slot } from '@/types';
 import { PlanSlot } from './PlanSlot';
+import { DealSuggestionsSheet } from './DealSuggestionsSheet';
 import { RecipePicker } from './RecipePicker';
 import { ContextMenu } from './ContextMenu';
 import { WeekActionsMenu } from './WeekActionsMenu';
@@ -33,6 +34,8 @@ import { WeekNav } from './WeekNav';
 interface WeekViewProps {
   week: string;
   entries: PlanEntry[];
+  /** The household has supermarket offers to plan around. */
+  hasDeals: boolean;
   /** Rendered between the nav bar and the grid (e.g. empty-household CTA). */
   banner?: ReactNode;
 }
@@ -42,7 +45,7 @@ const SLOTS: { slot: Slot; label: string }[] = [
   { slot: 'cena', label: 'Cena' },
 ];
 
-export function WeekView({ week, entries, banner }: WeekViewProps) {
+export function WeekView({ week, entries, hasDeals, banner }: WeekViewProps) {
   const router = useRouter();
   const toast = useToast();
   const [, startTransition] = useTransition();
@@ -51,6 +54,7 @@ export function WeekView({ week, entries, banner }: WeekViewProps) {
   const [pickerTarget, setPickerTarget] = useState<{ date: Date; slot: Slot } | null>(null);
   const [menuEntry, setMenuEntry] = useState<PlanEntry | null>(null);
   const [actionsOpen, setActionsOpen] = useState(false);
+  const [suggestOpen, setSuggestOpen] = useState(false);
 
   useEffect(() => {
     setLocalEntries(entries);
@@ -220,7 +224,17 @@ export function WeekView({ week, entries, banner }: WeekViewProps) {
         open={actionsOpen}
         onClose={() => setActionsOpen(false)}
         hasEntries={entries.length > 0}
+        onSuggest={
+          hasDeals
+            ? () => {
+                setActionsOpen(false);
+                setSuggestOpen(true);
+              }
+            : undefined
+        }
       />
+
+      {suggestOpen && <DealSuggestionsSheet week={week} onClose={() => setSuggestOpen(false)} />}
     </>
   );
 }
