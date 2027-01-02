@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { es } from 'date-fns/locale/es';
 import { DealRow } from '@/components/deals/DealRow';
 import { ShoppingTabs } from '@/components/shopping/ShoppingTabs';
 import { BottomNav } from '@/components/ui/BottomNav';

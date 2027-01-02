@@ -4,7 +4,7 @@ import {
   parse,
   startOfWeek,
 } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { es } from 'date-fns/locale/es';
 
 // The app's "week" runs Saturday → Friday (Eric's planning rhythm), not the
 // ISO Monday → Sunday week. The week key is the YYYY-MM-DD date of the Saturday
