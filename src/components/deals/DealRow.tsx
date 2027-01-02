@@ -3,7 +3,7 @@
 import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { es } from 'date-fns/locale/es';
 import { Check, Plus } from 'lucide-react';
 import { addExtraAction } from '@/actions/shopping';
 import { useToast } from '@/components/ui/Toast';
